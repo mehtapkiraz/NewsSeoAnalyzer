@@ -1,0 +1,35 @@
+@model NewsSeoAnalyzer.Models.DeleteUserViewModel
+
+@{
+    ViewData["Title"] = "Kullanıcıyı Sil";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card border-danger shadow-sm">
+                <div class="card-body p-4 p-md-5 text-center">
+                    <div class="display-5 text-danger mb-3">
+                        <i class="bi bi-person-x"></i>
+                    </div>
+                    <h1 class="h3">Kullanıcı silinsin mi?</h1>
+                    <p class="text-muted mb-4">
+                        <strong class="text-dark">@Model.FullName</strong><br />
+                        @Model.Email<br /><br />
+                        Bu hesap artık sisteme giriş yapamayacaktır. İşlem geri alınamaz.
+                    </p>
+
+                    <form asp-controller="Users" asp-action="DeleteConfirmed" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i> Evet, Kullanıcıyı Sil
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

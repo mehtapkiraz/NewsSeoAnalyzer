@@ -1,0 +1,26 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Derleme ciktilari
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+TestResults/
+
+# Gizli bilgiler ve yerel ayarlar
+.env
+.env.*
+*.pfx
+appsettings.*.local.json
+
+# Yerel veritabani ve log dosyalari
+*.mdf
+*.ldf
+*.db
+*.log
+
+# Projenin eski kopyalari ve bos sablon klasoru
+NewsSeoAnalyzer - Kopya*/
+Visual Studio 2022/

@@ -1,0 +1,237 @@
+﻿@page
+@model NewsSeoAnalyzer.Areas.Identity.Pages.Account.LoginModel
+
+@{
+    // E-posta ve parola ile kullanıcı oturumu açan sayfadır.
+    ViewData["Title"] = "Giriş Yap";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="login-page">
+
+    <div class="login-background-shape login-shape-one"></div>
+    <div class="login-background-shape login-shape-two"></div>
+
+    <div class="login-container">
+
+        <div class="login-info-panel">
+
+            <div class="login-brand-icon">
+                <i class="bi bi-bar-chart-line-fill"></i>
+            </div>
+
+            <span class="login-info-label">
+                AI Destekli SEO Platformu
+            </span>
+
+            <h1>
+                Haberlerinizi analiz edin ve geliştirin.
+            </h1>
+
+            <p>
+                RSS kaynaklarını yönetin, haberlerin SEO puanlarını
+                inceleyin ve yapay zekâ destekli editör önerileri alın.
+            </p>
+
+            <div class="login-feature-list">
+
+                <div class="login-feature">
+                    <i class="bi bi-check-circle-fill"></i>
+
+                    <span>
+                        Kural tabanlı SEO analizi
+                    </span>
+                </div>
+
+                <div class="login-feature">
+                    <i class="bi bi-check-circle-fill"></i>
+
+                    <span>
+                        Gemini yapay zekâ desteği
+                    </span>
+                </div>
+
+                <div class="login-feature">
+                    <i class="bi bi-check-circle-fill"></i>
+
+                    <span>
+                        RSS haber ve kaynak yönetimi
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="login-form-panel">
+
+            <div class="login-form-header">
+
+                <span class="login-mobile-logo">
+                    <i class="bi bi-bar-chart-line-fill"></i>
+                </span>
+
+                <h2>
+                    Tekrar hoş geldiniz
+                </h2>
+
+                <p>
+                    Hesabınıza giriş yaparak yönetim paneline devam edin.
+                </p>
+
+            </div>
+
+            <form method="post"
+                  asp-route-returnUrl="@Model.ReturnUrl"
+                  class="login-form">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger login-validation"
+                     role="alert">
+                </div>
+
+                <div class="login-field">
+
+                    <label asp-for="Input.Email"
+                           class="form-label">
+                        E-posta adresi
+                    </label>
+
+                    <div class="login-input-wrapper">
+
+                        <i class="bi bi-envelope"></i>
+
+                        <input asp-for="Input.Email"
+                               class="form-control"
+                               autocomplete="username"
+                               placeholder="ornek@email.com" />
+
+                    </div>
+
+                    <span asp-validation-for="Input.Email"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="login-field">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <label asp-for="Input.Password"
+                               class="form-label">
+                            Şifre
+                        </label>
+
+                        <a asp-page="./ForgotPassword"
+                           class="login-forgot-link">
+                            Şifremi unuttum
+                        </a>
+
+                    </div>
+
+                    <div class="login-input-wrapper">
+
+                        <i class="bi bi-lock"></i>
+
+                        <input asp-for="Input.Password"
+                               id="loginPassword"
+                               class="form-control"
+                               autocomplete="current-password"
+                               placeholder="Şifrenizi girin" />
+
+                        <button type="button"
+                                class="password-toggle"
+                                id="passwordToggle"
+                                aria-label="Şifreyi göster veya gizle">
+
+                            <i class="bi bi-eye"
+                               id="passwordToggleIcon">
+                            </i>
+
+                        </button>
+
+                    </div>
+
+                    <span asp-validation-for="Input.Password"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="form-check login-remember">
+
+                    <input asp-for="Input.RememberMe"
+                           class="form-check-input" />
+
+                    <label asp-for="Input.RememberMe"
+                           class="form-check-label">
+                        Beni hatırla
+                    </label>
+
+                </div>
+
+                <button type="submit"
+                        class="btn login-submit-button">
+
+                    <span>
+                        Giriş Yap
+                    </span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </button>
+
+                @if (Model.RegistrationAvailable)
+                {
+                <div class="login-register-area">
+
+                    <span>
+                        Henüz hesabınız yok mu?
+                    </span>
+
+                    <a asp-page="./Register"
+                       asp-route-returnUrl="@Model.ReturnUrl">
+                        Kayıt Ol
+                    </a>
+
+                </div>
+                }
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const passwordInput =
+            document.getElementById("loginPassword");
+
+        const passwordToggle =
+            document.getElementById("passwordToggle");
+
+        const passwordToggleIcon =
+            document.getElementById("passwordToggleIcon");
+
+        passwordToggle?.addEventListener("click", function () {
+
+            const passwordIsHidden =
+                passwordInput.type === "password";
+
+            passwordInput.type =
+                passwordIsHidden ? "text" : "password";
+
+            passwordToggleIcon.className =
+                passwordIsHidden
+                    ? "bi bi-eye-slash"
+                    : "bi bi-eye";
+        });
+    </script>
+}

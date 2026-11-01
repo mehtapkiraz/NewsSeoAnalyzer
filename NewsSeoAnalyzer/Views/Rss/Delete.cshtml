@@ -1,0 +1,77 @@
+﻿@model NewsSeoAnalyzer.Models.RssSource
+
+@{
+    // Kaynak silinmeden önce açık onay gösteren sayfanın başlığını ayarlar.
+    ViewData["Title"] = "RSS Kaynağını Sil";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-danger shadow-sm">
+                <div class="card-body">
+                    <h1 class="h3 text-danger mb-3">
+                        RSS Kaynağını Sil
+                    </h1>
+
+                    <div class="alert alert-warning">
+                        Bu RSS kaynağını silmek istediğinize emin misiniz?
+                    </div>
+
+                    <dl class="row">
+                        <dt class="col-sm-4">
+                            Kaynak Adı
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            @Model.Name
+                        </dd>
+
+                        <dt class="col-sm-4">
+                            RSS Adresi
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            @Model.Url
+                        </dd>
+
+                        <dt class="col-sm-4">
+                            Durum
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Pasif</span>
+                            }
+                        </dd>
+                    </dl>
+
+                    <form asp-controller="Rss"
+                          asp-action="DeleteConfirmed"
+                          method="post">
+
+                        <input type="hidden"
+                               name="id"
+                               value="@Model.Id" />
+
+                        <button type="submit"
+                                class="btn btn-danger">
+                            Evet, Sil
+                        </button>
+
+                        <a asp-controller="Rss"
+                           asp-action="Index"
+                           class="btn btn-secondary">
+                            Vazgeç
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

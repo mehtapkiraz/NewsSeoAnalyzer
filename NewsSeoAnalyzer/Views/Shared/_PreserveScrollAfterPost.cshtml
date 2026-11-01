@@ -1,0 +1,63 @@
+<script>
+    // Analiz ve içerik getirme POST'larından sonra kullanıcının kaydırma konumunu geri yükler.
+    (() => {
+        const storageKey = "newsSeoAnalyzer:postScroll";
+        const currentPath = window.location.pathname + window.location.search;
+
+        // Form gönderilmeden hemen önce adres ve dikey konum sessionStorage'a yazılır.
+        document.querySelectorAll('form[method="post"] input[name="returnUrl"]')
+            .forEach(input => {
+                input.form?.addEventListener("submit", () => {
+                    const activeTab = document.querySelector(
+                        '[data-bs-toggle="pill"].active, [data-bs-toggle="tab"].active');
+
+                    sessionStorage.setItem(storageKey, JSON.stringify({
+                        path: currentPath,
+                        top: window.scrollY,
+                        tabTarget: activeTab?.getAttribute("data-bs-target") ?? null
+                    }));
+                });
+            });
+
+        const storedValue = sessionStorage.getItem(storageKey);
+
+        if (!storedValue) {
+            return;
+        }
+
+        sessionStorage.removeItem(storageKey);
+
+        try {
+            const scrollState = JSON.parse(storedValue);
+
+            if (scrollState.path !== currentPath ||
+                typeof scrollState.top !== "number") {
+                return;
+            }
+
+            if ("scrollRestoration" in history) {
+                history.scrollRestoration = "manual";
+            }
+
+            if (scrollState.tabTarget && window.bootstrap?.Tab) {
+                const tabTrigger = document.querySelector(
+                    `[data-bs-target="${scrollState.tabTarget}"]`);
+
+                if (tabTrigger) {
+                    bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
+                }
+            }
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    window.scrollTo({
+                        top: scrollState.top,
+                        behavior: "auto"
+                    });
+                });
+            });
+        } catch {
+            sessionStorage.removeItem(storageKey);
+        }
+    })();
+</script>

@@ -1,0 +1,276 @@
+﻿@page
+@model NewsSeoAnalyzer.Areas.Identity.Pages.Account.RegisterModel
+
+@{
+    // Kayıt olan her kullanıcıya Admin yetkisi veren herkese açık formdur.
+    ViewData["Title"] = "Kayıt Ol";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="register-page">
+
+    <div class="register-background-shape register-shape-one"></div>
+    <div class="register-background-shape register-shape-two"></div>
+
+    <div class="register-container">
+
+        <div class="register-info-panel">
+
+            <div class="register-brand-icon">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+
+            <span class="register-info-label">
+                Yeni Kullanıcı Kaydı
+            </span>
+
+            <h1>
+                Haber SEO yönetim platformuna katılın.
+            </h1>
+
+            <p>
+                Haber kaynaklarını yönetin, içerikleri analiz edin
+                ve yapay zekâ destekli önerilerden yararlanın.
+            </p>
+
+            <div class="register-feature-list">
+
+                <div class="register-feature">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>Güvenli kullanıcı hesabı</span>
+                </div>
+
+                <div class="register-feature">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>SEO ve AI analizlerine erişim</span>
+                </div>
+
+                <div class="register-feature">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>Yetkiye göre güvenli yönetim erişimi</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="register-form-panel">
+
+            <div class="register-form-header">
+
+                <span class="register-mobile-logo">
+                    <i class="bi bi-person-plus-fill"></i>
+                </span>
+
+                <h2>
+                    Hesap oluşturun
+                </h2>
+
+                <p>
+                    Sistemi kullanmaya başlamak için bilgilerinizi girin.
+                </p>
+
+            </div>
+
+            <form method="post"
+                  asp-route-returnUrl="@Model.ReturnUrl"
+                  class="register-form">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger register-validation"
+                     role="alert">
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6 register-field">
+                        <label asp-for="Input.FirstName" class="form-label">Ad</label>
+                        <div class="register-input-wrapper">
+                            <i class="bi bi-person"></i>
+                            <input asp-for="Input.FirstName" class="form-control"
+                                   maxlength="20" autocomplete="given-name" placeholder="Adınız" />
+                        </div>
+                        <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-sm-6 register-field">
+                        <label asp-for="Input.LastName" class="form-label">Soyad</label>
+                        <div class="register-input-wrapper">
+                            <i class="bi bi-person-badge"></i>
+                            <input asp-for="Input.LastName" class="form-control"
+                                   maxlength="20" autocomplete="family-name" placeholder="Soyadınız" />
+                        </div>
+                        <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="register-field">
+
+                    <label asp-for="Input.Email"
+                           class="form-label">
+                        E-posta adresi
+                    </label>
+
+                    <div class="register-input-wrapper">
+
+                        <i class="bi bi-envelope"></i>
+
+                        <input asp-for="Input.Email"
+                               class="form-control"
+                               autocomplete="username"
+                               placeholder="ornek@email.com" />
+
+                    </div>
+
+                    <span asp-validation-for="Input.Email"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="register-field">
+
+                    <label asp-for="Input.Password"
+                           class="form-label">
+                        Şifre
+                    </label>
+
+                    <div class="register-input-wrapper">
+
+                        <i class="bi bi-lock"></i>
+
+                        <input asp-for="Input.Password"
+                               id="registerPassword"
+                               class="form-control"
+                               maxlength="15"
+                               autocomplete="new-password"
+                               placeholder="Şifrenizi oluşturun" />
+
+                        <button type="button"
+                                class="register-password-toggle"
+                                data-target="registerPassword"
+                                aria-label="Şifreyi göster veya gizle">
+
+                            <i class="bi bi-eye"></i>
+
+                        </button>
+
+                    </div>
+
+                    <span asp-validation-for="Input.Password"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="register-field">
+
+                    <label asp-for="Input.ConfirmPassword"
+                           class="form-label">
+                        Şifre Tekrar
+                    </label>
+
+                    <div class="register-input-wrapper">
+
+                        <i class="bi bi-shield-lock"></i>
+
+                        <input asp-for="Input.ConfirmPassword"
+                               id="registerConfirmPassword"
+                               class="form-control"
+                               maxlength="15"
+                               autocomplete="new-password"
+                               placeholder="Şifrenizi tekrar girin" />
+
+                        <button type="button"
+                                class="register-password-toggle"
+                                data-target="registerConfirmPassword"
+                                aria-label="Şifreyi göster veya gizle">
+
+                            <i class="bi bi-eye"></i>
+
+                        </button>
+
+                    </div>
+
+                    <span asp-validation-for="Input.ConfirmPassword"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="register-password-note">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <span>
+                        Şifreniz 6-15 karakter arasında olmalı; bir büyük harf,
+                        bir küçük harf ve bir rakam içermelidir.
+                    </span>
+
+                </div>
+
+                <button type="submit"
+                        class="btn register-submit-button">
+
+                    <span>
+                        Kayıt Ol
+                    </span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </button>
+
+                <div class="register-login-area">
+
+                    <span>
+                        Zaten hesabınız var mı?
+                    </span>
+
+                    <a asp-page="./Login"
+                       asp-route-returnUrl="@Model.ReturnUrl">
+                        Giriş Yap
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document
+            .querySelectorAll(".register-password-toggle")
+            .forEach(function (button) {
+
+                button.addEventListener("click", function () {
+
+                    const inputId =
+                        button.getAttribute("data-target");
+
+                    const input =
+                        document.getElementById(inputId);
+
+                    const icon =
+                        button.querySelector("i");
+
+                    const passwordIsHidden =
+                        input.type === "password";
+
+                    input.type =
+                        passwordIsHidden ? "text" : "password";
+
+                    icon.className =
+                        passwordIsHidden
+                            ? "bi bi-eye-slash"
+                            : "bi bi-eye";
+                });
+            });
+    </script>
+}

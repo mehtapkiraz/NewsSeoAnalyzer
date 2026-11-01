@@ -1,0 +1,840 @@
+﻿@model NewsSeoAnalyzer.Models.NewsListViewModel
+@using System.Text.RegularExpressions
+
+@{
+    // Bu View haberleri filtre, arama, sayfalama ve analiz butonlarıyla listeler.
+    ViewData["Title"] = "Haberler";
+    // POST işleminden sonra aynı filtre ve sayfaya dönebilmek için mevcut adres saklanır.
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="container py-4 news-page">
+
+    <!-- Başlık alanı -->
+    <div class="news-page-header mb-4">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-7">
+
+                <span class="news-page-label">
+                    <i class="bi bi-newspaper me-2"></i>
+                    Haber Yönetimi
+                </span>
+
+                <h1 class="news-page-title mt-3">
+                    Haberler
+                </h1>
+
+                <p class="news-page-description mb-0">
+                    RSS kaynaklarından alınan haberleri görüntüleyin,
+                    SEO analizlerini gerçekleştirin ve yapay zekâ
+                    önerilerini inceleyin.
+                </p>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <div class="news-header-actions">
+
+                    <form asp-controller="News"
+                          asp-action="AnalyzeAll"
+                          method="post">
+
+                        <input type="hidden" name="returnUrl" value="@currentUrl" />
+
+                        <button type="submit"
+                                class="btn btn-light"
+                                onclick="return confirm('Analiz edilmemiş bütün haberlerin SEO analizi yapılsın mı?');">
+
+                            <i class="bi bi-bar-chart-line me-2"></i>
+                            Toplu SEO Analizi
+
+                        </button>
+
+                    </form>
+
+                    <form asp-controller="News"
+                          asp-action="AiAnalyzeAll"
+                          method="post">
+
+                        <input type="hidden" name="returnUrl" value="@currentUrl" />
+
+                        <button type="submit"
+                                class="btn btn-dark"
+                                onclick="return confirm('AI analizi yapılmamış bütün haberler sırayla analiz edilsin mi? Bu işlem haber sayısına göre zaman alabilir.');">
+
+                            <i class="bi bi-robot me-2"></i>
+                            Toplu AI Analizi
+
+                        </button>
+
+                    </form>
+
+                    <a asp-controller="Rss"
+                       asp-action="Index"
+                       class="btn btn-outline-light">
+
+                        <i class="bi bi-rss me-2"></i>
+                        RSS Kaynakları
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Başarı mesajı -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show news-alert"
+             role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Kapat">
+            </button>
+
+        </div>
+    }
+
+    <!-- Hata mesajı -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show news-alert"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Kapat">
+            </button>
+
+        </div>
+    }
+
+    <!-- Filtreleme alanı -->
+    <div class="card news-filter-card mb-4">
+
+        <div class="card-body p-4">
+
+            <div class="filter-card-heading mb-3">
+
+                <div>
+
+                    <span class="filter-title">
+                        <i class="bi bi-funnel me-2"></i>
+                        Arama ve Filtreleme
+                    </span>
+
+                    <p class="text-muted small mb-0 mt-1">
+                        Haberleri başlık, açıklama, kaynak veya SEO durumuna göre filtreleyin.
+                    </p>
+
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.SearchText) ||
+                                Model.RssSourceId.HasValue ||
+                                !string.IsNullOrWhiteSpace(Model.SeoStatus))
+                {
+                    <span class="active-filter-badge">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Filtre aktif
+                    </span>
+                }
+
+            </div>
+
+            <form asp-controller="News"
+                  asp-action="Index"
+                  method="get">
+
+                <input type="hidden"
+                       name="page"
+                       value="1" />
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- Arama -->
+                    <div class="col-lg-4 col-md-6">
+
+                        <label class="form-label news-form-label">
+                            Haber Ara
+                        </label>
+
+                        <div class="input-group news-input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="text"
+                                   name="searchText"
+                                   value="@Model.SearchText"
+                                   class="form-control"
+                                   placeholder="Başlık veya açıklama..." />
+
+                        </div>
+
+                    </div>
+
+                    <!-- RSS kaynağı -->
+                    
+
+                    <!-- SEO durumu -->
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label news-form-label">
+                            SEO Durumu
+                        </label>
+
+                        <select name="seoStatus"
+                                class="form-select">
+
+                            <option value="">
+                                Tüm haberler
+                            </option>
+
+                            @if (Model.SeoStatus == "analyzed")
+                            {
+                                <option value="analyzed" selected>
+                                    Analiz edilenler
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="analyzed">
+                                    Analiz edilenler
+                                </option>
+                            }
+
+                            @if (Model.SeoStatus == "unanalyzed")
+                            {
+                                <option value="unanalyzed" selected>
+                                    Analiz edilmeyenler
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="unanalyzed">
+                                    Analiz edilmeyenler
+                                </option>
+                            }
+
+                            @if (Model.SeoStatus == "high")
+                            {
+                                <option value="high" selected>
+                                    İyi — 80-100
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="high">
+                                    İyi — 80-100
+                                </option>
+                            }
+
+                            @if (Model.SeoStatus == "medium")
+                            {
+                                <option value="medium" selected>
+                                    Orta — 50-79
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="medium">
+                                    Orta — 50-79
+                                </option>
+                            }
+
+                            @if (Model.SeoStatus == "low")
+                            {
+                                <option value="low" selected>
+                                    Zayıf — 0-49
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="low">
+                                    Zayıf — 0-49
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <!-- Butonlar -->
+                    <div class="col-lg-2 col-md-6">
+
+                        <div class="d-grid gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-funnel-fill me-2"></i>
+                                Filtrele
+
+                            </button>
+
+                            <a asp-controller="News"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary">
+
+                                <i class="bi bi-arrow-counterclockwise me-2"></i>
+                                Temizle
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Sonuç bilgisi -->
+    <div class="news-results-bar mb-4">
+
+        <div class="news-result-info">
+
+            <div class="news-result-icon">
+                <i class="bi bi-files"></i>
+            </div>
+
+            <div>
+
+                <span class="news-result-label">
+                    Bulunan Haber
+                </span>
+
+                <strong class="news-result-value">
+                    @Model.TotalNewsCount
+                </strong>
+
+            </div>
+
+        </div>
+
+        @if (Model.TotalPages > 0)
+        {
+            <div class="news-page-info">
+
+                <i class="bi bi-journal-text me-2"></i>
+
+                Sayfa
+
+                <strong>
+                    @Model.CurrentPage
+                </strong>
+
+                /
+
+                <strong>
+                    @Model.TotalPages
+                </strong>
+
+            </div>
+        }
+
+    </div>
+
+    @if (Model.NewsList.Count == 0)
+    {
+        <!-- Boş durum -->
+        <div class="news-empty-state">
+
+            <div class="news-empty-icon">
+                <i class="bi bi-search"></i>
+            </div>
+
+            <h3>
+                Haber bulunamadı
+            </h3>
+
+            <p>
+                Seçtiğiniz arama veya filtreleme ölçütlerine uygun
+                bir haber bulunamadı.
+            </p>
+
+            <a asp-controller="News"
+               asp-action="Index"
+               class="btn btn-primary">
+
+                <i class="bi bi-arrow-counterclockwise me-2"></i>
+                Filtreleri Temizle
+
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <!-- Haber kartları -->
+        <div class="news-list">
+
+            @foreach (var news in Model.NewsList)
+            {
+                var description = string.Empty;
+
+                if (!string.IsNullOrWhiteSpace(news.Description))
+                {
+                    description = Regex.Replace(
+                    news.Description,
+                    "<.*?>",
+                    string.Empty
+                    );
+
+                    description = System.Net.WebUtility.HtmlDecode(description);
+
+                    description = description.Length > 180
+                    ? description.Substring(0, 180) + "..."
+                    : description;
+                }
+                var seoBadgeClass = "seo-status-none";
+                var seoProgressClass = "bg-secondary";
+                var seoText = "Analiz edilmedi";
+
+                if (news.SeoScore.HasValue)
+                {
+                    if (news.SeoScore >= 80)
+                    {
+                        seoBadgeClass = "seo-status-good";
+                        seoProgressClass = "bg-success";
+                        seoText = "İyi";
+                    }
+                    else if (news.SeoScore >= 50)
+                    {
+                        seoBadgeClass = "seo-status-medium";
+                        seoProgressClass = "bg-warning";
+                        seoText = "Orta";
+                    }
+                    else
+                    {
+                        seoBadgeClass = "seo-status-low";
+                        seoProgressClass = "bg-danger";
+                        seoText = "Zayıf";
+                    }
+                }
+
+                <article class="news-item-card" id="news-@news.Id">
+
+                    <!-- Görsel -->
+                    <div class="news-item-image-area">
+
+                        @if (!string.IsNullOrWhiteSpace(news.ImageUrl))
+                        {
+                            <img src="@news.ImageUrl"
+                                 alt=""
+                                 aria-hidden="true"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="news-item-image-backdrop" />
+                            <img src="@news.ImageUrl"
+                                 alt="@news.Title"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="news-item-image" />
+                        }
+                        else
+                        {
+                            <div class="news-item-placeholder">
+
+                                <i class="bi bi-image"></i>
+
+                                <span>
+                                    Görsel yok
+                                </span>
+
+                            </div>
+                        }
+
+                    </div>
+
+                    <!-- İçerik -->
+                    <div class="news-item-content">
+
+                        <div class="news-item-top">
+
+                            <div class="news-item-source">
+
+                                <i class="bi bi-rss me-1"></i>
+
+                                @if (news.RssSource != null)
+                                {
+                                    @news.RssSource.Name
+                                }
+                                else
+                                {
+                                    <span>
+                                        Bilinmiyor
+                                    </span>
+                                }
+
+                            </div>
+
+                            <div class="news-item-date">
+
+                                <i class="bi bi-calendar3 me-1"></i>
+
+                                @if (news.PublishDate.HasValue)
+                                {
+                                    @news.PublishDate.Value.ToString("dd.MM.yyyy HH:mm")
+                                }
+                                else
+                                {
+                                    <span>
+                                        Tarih yok
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+                        <h2 class="news-item-title">
+                            @news.Title
+                        </h2>
+
+                        @if (!string.IsNullOrWhiteSpace(description))
+                        {
+                            <p class="news-item-description">
+                                @description
+                            </p>
+                        }
+
+                        <!-- Analiz durumları -->
+                        <div class="news-analysis-row">
+
+                            <!-- SEO -->
+                            <div class="news-analysis-box">
+
+                                <div class="analysis-box-header">
+
+                                    <span>
+                                        <i class="bi bi-graph-up-arrow me-2"></i>
+                                        SEO Puanı
+                                    </span>
+
+                                    @if (news.SeoScore.HasValue)
+                                    {
+                                        <strong>
+                                            @news.SeoScore / 100
+                                        </strong>
+                                    }
+                                    else
+                                    {
+                                        <strong>
+                                            —
+                                        </strong>
+                                    }
+
+                                </div>
+
+                                @if (news.SeoScore.HasValue)
+                                {
+                                    <div class="progress news-seo-progress">
+
+                                        <div class="progress-bar @seoProgressClass"
+                                             role="progressbar"
+                                             style="width: @news.SeoScore%"
+                                             aria-valuenow="@news.SeoScore"
+                                             aria-valuemin="0"
+                                             aria-valuemax="100">
+                                        </div>
+
+                                    </div>
+
+                                    <span class="seo-status-badge @seoBadgeClass">
+                                        @seoText
+                                    </span>
+                                }
+                                else
+                                {
+                                    <div class="progress news-seo-progress">
+
+                                        <div class="progress-bar bg-secondary"
+                                             role="progressbar"
+                                             style="width: 0%">
+                                        </div>
+
+                                    </div>
+
+                                    <span class="seo-status-badge seo-status-none">
+                                        Analiz edilmedi
+                                    </span>
+                                }
+
+                            </div>
+
+                            <!-- AI -->
+                            <div class="news-analysis-box">
+
+                                <div class="analysis-box-header">
+
+                                    <span>
+                                        <i class="bi bi-robot me-2"></i>
+                                        AI Durumu
+                                    </span>
+
+                                </div>
+
+                                @if (news.AiAnalyzedDate.HasValue)
+                                {
+                                    <div class="ai-status ai-status-completed">
+
+                                        <span class="ai-status-dot"></span>
+
+                                        <div>
+
+                                            <strong>
+                                                AI Analizli
+                                            </strong>
+
+                                            <small>
+                                                @news.AiAnalyzedDate.Value.ToString("dd.MM.yyyy")
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="ai-status ai-status-waiting">
+
+                                        <span class="ai-status-dot"></span>
+
+                                        <div>
+
+                                            <strong>
+                                                Analiz Bekliyor
+                                            </strong>
+
+                                            <small>
+                                                Henüz AI analizi yapılmadı
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+
+                        <!-- İşlem butonları -->
+                        <div class="news-item-actions">
+
+                            <form asp-controller="News"
+                                  asp-action="Analyze"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@news.Id" />
+
+                                <input type="hidden"
+                                       name="returnUrl"
+                                       value="@(currentUrl + "#news-" + news.Id)" />
+
+                                @if (news.SeoScore.HasValue)
+                                {
+                                    <button type="submit"
+                                            class="btn btn-outline-success">
+
+                                        <i class="bi bi-arrow-repeat me-2"></i>
+                                        SEO Yenile
+
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit"
+                                            class="btn btn-success">
+
+                                        <i class="bi bi-bar-chart-line me-2"></i>
+                                        SEO Analiz Et
+
+                                    </button>
+                                }
+
+                            </form>
+
+                            <form asp-controller="News"
+                                  asp-action="AiAnalyze"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@news.Id" />
+
+                                <input type="hidden"
+                                       name="returnUrl"
+                                       value="@(currentUrl + "#news-" + news.Id)" />
+
+                                @if (news.AiAnalyzedDate.HasValue)
+                                {
+                                    <button type="submit"
+                                            class="btn btn-outline-dark">
+
+                                        <i class="bi bi-arrow-repeat me-2"></i>
+                                        AI Yenile
+
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit"
+                                            class="btn btn-dark">
+
+                                        <i class="bi bi-robot me-2"></i>
+                                        AI Analiz Yap
+
+                                    </button>
+                                }
+
+                            </form>
+
+                            <a asp-controller="News"
+                               asp-action="Details"
+                               asp-route-id="@news.Id"
+                               class="btn btn-outline-secondary">
+
+                                <i class="bi bi-file-earmark-text me-2"></i>
+                                Analiz Detayları
+
+                            </a>
+
+                            <a href="@news.Url"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn btn-outline-primary">
+
+                                <i class="bi bi-box-arrow-up-right me-2"></i>
+                                Haberi Aç
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+            }
+
+        </div>
+
+        <!-- Sayfalama -->
+        @if (Model.TotalPages > 1)
+        {
+            var visiblePageNumbers = Enumerable
+                .Range(1, Model.TotalPages)
+                .Where(pageNumber =>
+                    pageNumber == 1 ||
+                    pageNumber == Model.TotalPages ||
+                    Math.Abs(pageNumber - Model.CurrentPage) <= 2)
+                .ToList();
+
+            var previousRenderedPage = 0;
+
+            <nav aria-label="Haber sayfaları"
+                 class="news-pagination-wrapper">
+
+                <ul class="pagination justify-content-center mb-0">
+
+                    <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+
+                        <a class="page-link"
+                           asp-controller="News"
+                           asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage - 1)"
+                           asp-route-searchText="@Model.SearchText"
+                           asp-route-seoStatus="@Model.SeoStatus"
+                           asp-route-rssSourceId="@Model.RssSourceId">
+
+                            <i class="bi bi-chevron-left"></i>
+                            <span class="pagination-label">Önceki</span>
+
+                        </a>
+
+                    </li>
+
+                    @foreach (var pageNumber in visiblePageNumbers)
+                    {
+                        if (previousRenderedPage > 0 &&
+                            pageNumber - previousRenderedPage > 1)
+                        {
+                            <li class="page-item disabled pagination-ellipsis"
+                                aria-hidden="true">
+                                <span class="page-link">…</span>
+                            </li>
+                        }
+
+                        <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : "")">
+
+                            <a class="page-link"
+                               asp-controller="News"
+                               asp-action="Index"
+                               asp-route-page="@pageNumber"
+                               asp-route-searchText="@Model.SearchText"
+                               asp-route-seoStatus="@Model.SeoStatus"
+                               asp-route-rssSourceId="@Model.RssSourceId">
+
+                                @pageNumber
+
+                            </a>
+
+                        </li>
+
+                        previousRenderedPage = pageNumber;
+                    }
+
+                    <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+
+                        <a class="page-link"
+                           asp-controller="News"
+                           asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage + 1)"
+                           asp-route-searchText="@Model.SearchText"
+                           asp-route-seoStatus="@Model.SeoStatus"
+                           asp-route-rssSourceId="@Model.RssSourceId">
+
+                            <span class="pagination-label">Sonraki</span>
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                    </li>
+
+                </ul>
+
+            </nav>
+        }
+    }
+
+</div>
+
+@section Scripts {
+    <partial name="_PreserveScrollAfterPost" />
+}

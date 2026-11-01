@@ -1,0 +1,152 @@
+﻿@model List<NewsSeoAnalyzer.Models.RssSource>
+
+@{
+    // RSS kaynaklarını ve çekme, düzenleme, silme işlemlerini gösterir.
+    ViewData["Title"] = "RSS Yönetimi";
+}
+
+<div class="container mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>RSS Yönetimi</h1>
+            <p class="text-muted">
+                Haberlerin alınacağı RSS kaynaklarını buradan yönetebilirsiniz.
+            </p>
+        </div>
+
+        <a asp-controller="Rss"
+           asp-action="Create"
+           class="btn btn-primary">
+            Yeni RSS Ekle
+        </a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            Henüz sisteme eklenmiş bir RSS kaynağı bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Ad</th>
+                        <th>RSS Adresi</th>
+                        <th>Durum</th>
+                        <th>Eklenme Tarihi</th>
+                        <th>Son Okunma Tarihi</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var rss in Model)
+                    {
+                        <tr>
+                            <td>@rss.Name</td>
+
+                            <td>
+                                <a href="@rss.Url"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    @rss.Url
+                                </a>
+                            </td>
+
+                            <td>
+                                @if (rss.IsActive)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Pasif</span>
+                                }
+                            </td>
+
+                            <td>
+                                @rss.CreatedDate.ToString("dd.MM.yyyy HH:mm")
+                            </td>
+
+                            <td>
+                                @if (rss.LastReadDate.HasValue)
+                                {
+                                    @rss.LastReadDate.Value.ToString("dd.MM.yyyy HH:mm")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Henüz okunmadı</span>
+                                }
+                            </td>
+                            <td class="rss-actions-cell">
+                                <div class="rss-actions">
+
+                                    <form asp-controller="Rss"
+                                          asp-action="FetchNews"
+                                          method="post"
+                                          class="rss-action-form">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@rss.Id" />
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-success"
+                                                disabled="@(!rss.IsActive)">
+                                            Haberleri Çek
+                                        </button>
+                                    </form>
+
+                                    <a asp-controller="Rss"
+                                       asp-action="Edit"
+                                       asp-route-id="@rss.Id"
+                                       class="btn btn-sm btn-warning">
+                                        Düzenle
+                                    </a>
+
+                                    <a asp-controller="Rss"
+                                       asp-action="Delete"
+                                       asp-route-id="@rss.Id"
+                                       class="btn btn-sm btn-danger">
+                                        Sil
+                                    </a>
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

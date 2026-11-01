@@ -1,0 +1,81 @@
+@model List<NewsSeoAnalyzer.Models.UserListItemViewModel>
+
+@{
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+}
+
+<div class="container mt-4">
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="alert">@successMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
+
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Kullanıcı Yönetimi</h1>
+            <p class="text-muted mb-0">Sisteme giriş yapabilecek hesapları ve rollerini görüntüleyin.</p>
+        </div>
+
+        <a asp-controller="Users" asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-person-plus me-1"></i>
+            Yeni Kullanıcı
+        </a>
+    </div>
+
+    <div class="alert alert-light border mb-4" role="note">
+        Sistemdeki bütün kullanıcılar <strong>Admin</strong> yetkisine sahiptir ve tüm yönetim işlemlerini kullanabilir.
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Ad Soyad</th>
+                        <th scope="col">E-posta</th>
+                        <th scope="col">Rol</th>
+                        <th scope="col" class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Kullanıcı bulunamadı.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@user.FullName</td>
+                                <td>
+                                    <i class="bi bi-person-circle text-primary me-2"></i>
+                                    @user.Email
+                                </td>
+                                <td>
+                                    <span class="badge text-bg-primary">
+                                        @user.Role
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                        <a asp-controller="Users" asp-action="EditName" asp-route-id="@user.Id"
+                                           class="btn btn-sm btn-outline-primary">İsmi Düzenle</a>
+                                        <a asp-controller="Users" asp-action="Delete" asp-route-id="@user.Id"
+                                           class="btn btn-sm btn-outline-danger">Sil</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

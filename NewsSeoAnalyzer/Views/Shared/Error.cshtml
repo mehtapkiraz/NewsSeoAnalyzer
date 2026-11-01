@@ -1,0 +1,32 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="app-error-page" aria-labelledby="errorTitle">
+    <div class="app-error-card">
+        <div class="app-error-icon" aria-hidden="true">
+            <i class="bi @Model.Icon"></i>
+        </div>
+
+        <div class="app-error-code">HATA @Model.StatusCode</div>
+        <h1 id="errorTitle">@Model.Title</h1>
+        <p>@Model.Message</p>
+
+        <div class="app-error-actions">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                <i class="bi bi-house-door me-1"></i> Ana Sayfaya Dön
+            </a>
+            <button type="button" class="btn btn-outline-secondary" onclick="history.back()">
+                <i class="bi bi-arrow-left me-1"></i> Önceki Sayfa
+            </button>
+        </div>
+
+        @if (Model.ShowRequestId)
+        {
+            <div class="app-error-request">
+                Destek kodu: <code>@Model.RequestId</code>
+            </div>
+        }
+    </div>
+</section>

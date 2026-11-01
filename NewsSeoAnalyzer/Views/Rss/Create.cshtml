@@ -1,0 +1,78 @@
+﻿@model NewsSeoAnalyzer.Models.RssSource
+
+@{
+    // Yeni RSS kaynağının bilgilerini alan formun başlığını ayarlar.
+    ViewData["Title"] = "Yeni RSS Ekle";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h1 class="h3 mb-4">Yeni RSS Ekle</h1>
+
+                    <form asp-controller="Rss"
+                          asp-action="Create"
+                          method="post">
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Name"
+                                   class="form-label">
+                                Kaynak Adı
+                            </label>
+
+                            <input asp-for="Name"
+                                   class="form-control"
+                                   placeholder="Örnek: TRT Haber" />
+
+                            <span asp-validation-for="Name"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Url"
+                                   class="form-label">
+                                RSS Adresi
+                            </label>
+
+                            <input asp-for="Url"
+                                   class="form-control"
+                                   placeholder="https://site.com/rss" />
+
+                            <span asp-validation-for="Url"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input asp-for="IsActive"
+                                   class="form-check-input" />
+
+                            <label asp-for="IsActive"
+                                   class="form-check-label">
+                                Aktif
+                            </label>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Kaydet
+                        </button>
+
+                        <a asp-controller="Rss"
+                           asp-action="Index"
+                           class="btn btn-secondary">
+                            Vazgeç
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

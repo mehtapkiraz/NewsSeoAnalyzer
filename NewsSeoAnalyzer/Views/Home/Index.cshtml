@@ -1,0 +1,570 @@
+﻿@model NewsSeoAnalyzer.Models.DashboardViewModel
+
+@{
+    // Bu View dashboard sayaçlarını, ortalama SEO puanını ve son haberleri gösterir.
+    ViewData["Title"] = "Ana Sayfa";
+
+    // Ortalama puana göre ekranda kullanılacak başarı rengini seçer.
+    var averageClass = Model.AverageSeoScore >= 80
+        ? "text-success"
+        : Model.AverageSeoScore >= 50
+            ? "text-warning"
+            : "text-danger";
+
+    var averageProgressClass = Model.AverageSeoScore >= 80
+        ? "bg-success"
+        : Model.AverageSeoScore >= 50
+            ? "bg-warning"
+            : "bg-danger";
+
+    var analyzedPercentage = Model.TotalNews > 0
+        ? (Model.AnalyzedNews * 100.0 / Model.TotalNews)
+        : 0;
+}
+
+<div class="container py-4">
+
+    <!-- Karşılama alanı -->
+    <div class="dashboard-hero mb-4">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-8">
+
+                <span class="dashboard-label">
+                    Haber SEO Yönetim Paneli
+                </span>
+
+                <h1 class="dashboard-title mt-3">
+                    AI Destekli Haber SEO Analiz Sistemi
+                </h1>
+
+                <p class="dashboard-description mb-0">
+                    RSS kaynaklarından alınan haberleri yönetin,
+                    SEO performanslarını analiz edin ve içeriklerinizi
+                    yapay zekâ desteğiyle geliştirin.
+                </p>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="d-flex flex-column flex-sm-row flex-lg-column gap-2">
+
+                    <a asp-controller="News"
+                       asp-action="Index"
+                       class="btn btn-light btn-lg">
+
+                        Haberleri Yönet
+
+                    </a>
+
+                    <a asp-controller="Rss"
+                       asp-action="Index"
+                       class="btn btn-outline-light btn-lg">
+
+                        RSS Kaynakları
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- İstatistik kartları -->
+    <div class="row g-4 mb-4">
+
+        <!-- RSS kaynakları -->
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="dashboard-stat-card stat-card-blue h-100">
+
+                <div class="stat-card-header">
+
+                    <div class="stat-icon">
+                        RSS
+                    </div>
+
+                    <span class="stat-status">
+                        Aktif kaynaklar
+                    </span>
+
+                </div>
+
+                <div class="stat-value">
+                    @Model.TotalRssSources
+                </div>
+
+                <div class="stat-title">
+                    RSS Kaynağı
+                </div>
+
+                <p class="stat-description">
+                    Sisteme tanımlanan toplam haber kaynağı.
+                </p>
+
+                <a asp-controller="Rss"
+                   asp-action="Index"
+                   class="stat-link">
+
+                    Kaynakları görüntüle →
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Toplam haber -->
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="dashboard-stat-card stat-card-purple h-100">
+
+                <div class="stat-card-header">
+
+                    <div class="stat-icon">
+                        HBR
+                    </div>
+
+                    <span class="stat-status">
+                        Tüm içerikler
+                    </span>
+
+                </div>
+
+                <div class="stat-value">
+                    @Model.TotalNews
+                </div>
+
+                <div class="stat-title">
+                    Toplam Haber
+                </div>
+
+                <p class="stat-description">
+                    RSS kaynaklarından sisteme aktarılan haberler.
+                </p>
+
+                <a asp-controller="News"
+                   asp-action="Index"
+                   class="stat-link">
+
+                    Haberleri görüntüle →
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Analiz edilen haber -->
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="dashboard-stat-card stat-card-green h-100">
+
+                <div class="stat-card-header">
+
+                    <div class="stat-icon">
+                        SEO
+                    </div>
+
+                    <span class="stat-status">
+                        %@analyzedPercentage.ToString("0")
+                    </span>
+
+                </div>
+
+                <div class="stat-value">
+                    @Model.AnalyzedNews
+                </div>
+
+                <div class="stat-title">
+                    Analiz Edilen Haber
+                </div>
+
+                <p class="stat-description">
+                    SEO analizi tamamlanan toplam haber sayısı.
+                </p>
+
+                <div class="progress dashboard-progress">
+
+                    <div class="progress-bar bg-success"
+                         role="progressbar"
+                         style="width: @analyzedPercentage.ToString("0", System.Globalization.CultureInfo.InvariantCulture)%"
+                         aria-valuenow="@analyzedPercentage"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Ortalama SEO -->
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="dashboard-stat-card stat-card-orange h-100">
+
+                <div class="stat-card-header">
+
+                    <div class="stat-icon">
+                        AVG
+                    </div>
+
+                    <span class="stat-status">
+                        100 üzerinden
+                    </span>
+
+                </div>
+
+                <div class="stat-value @averageClass">
+                    @Model.AverageSeoScore.ToString("0.0")
+                </div>
+
+                <div class="stat-title">
+                    Ortalama SEO Puanı
+                </div>
+
+                <p class="stat-description">
+                    Analiz edilen haberlerin ortalama başarısı.
+                </p>
+
+                <div class="progress dashboard-progress">
+
+                    <div class="progress-bar @averageProgressClass"
+                         role="progressbar"
+                         style="width: @Model.AverageSeoScore.ToString("0", System.Globalization.CultureInfo.InvariantCulture)%"
+                         aria-valuenow="@Model.AverageSeoScore"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Hızlı işlemler -->
+    <div class="card dashboard-card mb-4">
+
+        <div class="card-body p-4">
+
+            <div class="row align-items-center g-3">
+
+                <div class="col-lg-5">
+
+                    <span class="section-label">
+                        Hızlı İşlemler
+                    </span>
+
+                    <h2 class="section-title mt-2 mb-1">
+                        Sistemi yönetmeye devam edin
+                    </h2>
+
+                    <p class="text-muted mb-0">
+                        Haberleri inceleyebilir, kaynakları yönetebilir
+                        ve analiz sonuçlarına ulaşabilirsiniz.
+                    </p>
+
+                </div>
+
+                <div class="col-lg-7">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+
+                            <a asp-controller="News"
+                               asp-action="Index"
+                               class="quick-action-card">
+
+                                <span class="quick-action-icon">
+                                    01
+                                </span>
+
+                                <strong>
+                                    Haberler
+                                </strong>
+
+                                <small>
+                                    Listele ve analiz et
+                                </small>
+
+                            </a>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <a asp-controller="Rss"
+                               asp-action="Index"
+                               class="quick-action-card">
+
+                                <span class="quick-action-icon">
+                                    02
+                                </span>
+
+                                <strong>
+                                    RSS Yönetimi
+                                </strong>
+
+                                <small>
+                                    Kaynak ekle ve düzenle
+                                </small>
+
+                            </a>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <a asp-controller="News"
+                               asp-action="Index"
+                               asp-route-seoStatus="unanalyzed"
+                               class="quick-action-card">
+
+                                <span class="quick-action-icon">
+                                    03
+                                </span>
+
+                                <strong>
+                                    Bekleyenler
+                                </strong>
+
+                                <small>
+                                    Analiz edilmeyen haberler
+                                </small>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Son eklenen haberler -->
+    <div class="card dashboard-card">
+
+        <div class="card-header dashboard-card-header">
+
+            <div>
+
+                <span class="section-label">
+                    Güncel İçerikler
+                </span>
+
+                <h2 class="section-title mt-2 mb-0">
+                    Son Eklenen Haberler
+                </h2>
+
+            </div>
+
+            <a asp-controller="News"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+
+                Tüm Haberleri Gör
+
+            </a>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            @if (Model.LatestNews.Count == 0)
+            {
+                <div class="p-4">
+
+                    <div class="empty-state">
+
+                        <div class="empty-state-icon">
+                            HBR
+                        </div>
+
+                        <h4>
+                            Henüz haber bulunmuyor
+                        </h4>
+
+                        <p class="text-muted mb-3">
+                            RSS kaynaklarından haber çektiğinizde
+                            en yeni içerikler burada görüntülenecektir.
+                        </p>
+
+                        <a asp-controller="Rss"
+                           asp-action="Index"
+                           class="btn btn-primary">
+
+                            RSS Kaynaklarına Git
+
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table dashboard-table align-middle mb-0">
+
+                        <thead>
+
+                            <tr>
+                                <th>Haber</th>
+                                <th>Kaynak</th>
+                                <th>Eklenme Tarihi</th>
+                                <th>SEO Durumu</th>
+                                <th class="text-end">İşlem</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var news in Model.LatestNews)
+                            {
+                                <tr>
+
+                                    <td>
+
+                                        <div class="latest-news-info">
+
+                                            @if (!string.IsNullOrWhiteSpace(news.ImageUrl))
+                                            {
+                                                <img src="@news.ImageUrl"
+                                                     alt="@news.Title"
+                                                     class="latest-news-image" />
+                                            }
+                                            else
+                                            {
+                                                <div class="latest-news-placeholder">
+                                                    HBR
+                                                </div>
+                                            }
+
+                                            <div>
+
+                                                <strong class="latest-news-title">
+                                                    @news.Title
+                                                </strong>
+
+                                                <div class="text-muted small mt-1">
+                                                    Haber numarası: #@news.Id
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (news.RssSource != null)
+                                        {
+                                            <span class="source-badge">
+                                                @news.RssSource.Name
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Bilinmiyor
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        <div class="date-info">
+                                            <strong>
+                                                @news.CreatedDate.ToString("dd.MM.yyyy")
+                                            </strong>
+
+                                            <span>
+                                                @news.CreatedDate.ToString("HH:mm")
+                                            </span>
+                                        </div>
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (news.SeoScore.HasValue)
+                                        {
+                                            var badgeClass = news.SeoScore >= 80
+                                            ? "bg-success"
+                                            : news.SeoScore >= 50
+                                            ? "bg-warning text-dark"
+                                            : "bg-danger";
+
+                                            <div class="seo-score-wrapper">
+
+                                                <span class="badge @badgeClass">
+                                                    @news.SeoScore / 100
+                                                </span>
+
+                                                <div class="progress seo-mini-progress">
+
+                                                    <div class="progress-bar @badgeClass"
+                                                         style="width: @news.SeoScore%">
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Analiz edilmedi
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td class="text-end">
+
+                                        <a asp-controller="News"
+                                           asp-action="Details"
+                                           asp-route-id="@news.Id"
+                                           class="btn btn-sm btn-outline-dark">
+
+                                            Detayları Gör
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

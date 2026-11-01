@@ -1,0 +1,53 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using NewsSeoAnalyzer.Models
+@using NewsSeoAnalyzer.Services
+@inject SignInManager<ApplicationUser> SignInManager
+
+@* Oturum durumuna göre hesap, çıkış veya giriş bağlantılarını gösterir. *@
+<ul class="navbar-nav">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        var displayName = User.FindFirst(ApplicationUserClaimsPrincipalFactory.DisplayNameClaimType)?.Value;
+        if (string.IsNullOrWhiteSpace(displayName))
+        {
+            displayName = "Kullanıcı";
+        }
+
+        <li class="nav-item">
+            <span class="nav-link text-dark">
+                Merhaba, @displayName
+            </span>
+        </li>
+
+        <li class="nav-item">
+            <form asp-area="Identity"
+                  asp-page="/Account/Logout"
+                  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })"
+                  method="post">
+
+                <button type="submit"
+                        class="nav-link btn btn-link text-dark border-0">
+                    Çıkış Yap
+                </button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark"
+               asp-area="Identity"
+               asp-page="/Account/Register">
+                Kayıt Ol
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link text-dark"
+               asp-area="Identity"
+               asp-page="/Account/Login">
+                Giriş Yap
+            </a>
+        </li>
+    }
+</ul>

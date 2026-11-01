@@ -1,0 +1,1092 @@
+﻿@model NewsSeoAnalyzer.Models.News
+@using NewsSeoAnalyzer.Models
+
+@{
+    // Bu View tek haberin içerik, PageSpeed, klasik SEO ve AI sonuçlarını gösterir.
+    ViewData["Title"] = "SEO Analiz Detayı";
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+    // RSS açıklamasındaki HTML'i düz metne çevirerek güvenli gösterim sağlar.
+    var currentDescriptionText = System.Net.WebUtility.HtmlDecode(
+        System.Text.RegularExpressions.Regex.Replace(Model.Description ?? string.Empty, "<[^>]+>", " "));
+    currentDescriptionText = System.Text.RegularExpressions.Regex.Replace(currentDescriptionText, @"\s+", " ").Trim();
+    var recommendations = string.IsNullOrWhiteSpace(Model.SeoRecommendations)
+        ? Array.Empty<string>()
+        : Model.SeoRecommendations.Split(
+            Environment.NewLine,
+            StringSplitOptions.RemoveEmptyEntries);
+
+    var currentSection = "Genel Analiz";
+
+    var sectionGroups =
+        new Dictionary<string, List<string>>();
+
+    foreach (var recommendation in recommendations)
+    {
+        var isSectionTitle =
+            recommendation.StartsWith("──") &&
+            recommendation.EndsWith("──");
+
+        if (isSectionTitle)
+        {
+            currentSection = recommendation
+                .Replace("──", "")
+                .Trim();
+
+            if (!sectionGroups.ContainsKey(currentSection))
+            {
+                sectionGroups[currentSection] = new List<string>();
+            }
+        }
+        else
+        {
+            if (!sectionGroups.ContainsKey(currentSection))
+            {
+                sectionGroups[currentSection] = new List<string>();
+            }
+
+            sectionGroups[currentSection].Add(recommendation);
+        }
+    }
+}
+
+<div class="container py-4 seo-detail-page">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show detail-alert"
+             role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Kapat">
+            </button>
+
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show detail-alert"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Kapat">
+            </button>
+
+        </div>
+    }
+
+    <!-- Sayfa başlığı -->
+    <div class="d-flex flex-column flex-md-row
+            justify-content-between align-items-md-center
+            gap-3 mb-4 details-page-heading">
+
+        <div>
+            <span class="details-page-label">
+                <i class="bi bi-file-earmark-bar-graph me-2"></i>
+                Haber SEO Raporu
+            </span>
+
+            <h1 class="details-main-heading mt-2 mb-1">
+                SEO Analiz Detayı
+            </h1>
+
+            <p class="text-muted mb-0">
+                Haberin kural tabanlı SEO ve yapay zekâ analiz sonuçları
+            </p>
+        </div>
+
+        <a asp-controller="News"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-2"></i>
+            Haberler Listesine Dön
+
+        </a>
+
+    </div>
+
+    <!-- Haber konusu ve puanı -->
+    <div class="card details-news-summary mb-4">
+
+        <div class="card-body p-4">
+
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-9">
+
+                    <span class="details-topic-label">
+                        Haber Konusu
+                    </span>
+
+                    <h2 class="details-news-title">
+                        <a href="@Model.Url"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="details-news-title-link"
+                           title="Orijinal haberi yeni sekmede aç">
+                            @Model.Title
+                            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                    </h2>
+
+                    <div class="row g-3 mt-2">
+
+                        <div class="col-md-4">
+
+                            <div class="details-info-item">
+
+                                <span class="details-info-icon">
+                                    <i class="bi bi-rss"></i>
+                                </span>
+
+                                <div>
+                                    <small>Kaynak</small>
+
+                                    <strong>
+                                        @if (Model.RssSource != null)
+                                        {
+                                            @Model.RssSource.Name
+                                        }
+                                        else
+                                        {
+                                            <text>Bilinmiyor</text>
+                                        }
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <div class="details-info-item">
+
+                                <span class="details-info-icon">
+                                    <i class="bi bi-calendar3"></i>
+                                </span>
+
+                                <div>
+                                    <small>Yayın Tarihi</small>
+
+                                    <strong>
+                                        @if (Model.PublishDate.HasValue)
+                                        {
+                                            @Model.PublishDate.Value.ToString("dd.MM.yyyy HH:mm")
+                                        }
+                                        else
+                                        {
+                                            <text>Tarih bilgisi yok</text>
+                                        }
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <div class="details-info-item">
+
+                                <span class="details-info-icon">
+                                    <i class="bi bi-clock-history"></i>
+                                </span>
+
+                                <div>
+                                    <small>Analiz Tarihi</small>
+
+                                    <strong>
+                                        @if (Model.SeoAnalyzedDate.HasValue)
+                                        {
+                                            @Model.SeoAnalyzedDate.Value.ToString("dd.MM.yyyy HH:mm")
+                                        }
+                                        else
+                                        {
+                                            <text>Henüz analiz edilmedi</text>
+                                        }
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-3">
+
+                    @{
+                        var summaryScoreClass =
+                        Model.SeoScore >= 80
+                        ? "details-score-success"
+                        : Model.SeoScore >= 50
+                        ? "details-score-warning"
+                        : "details-score-danger";
+                    }
+
+                    <div class="details-score-box @summaryScoreClass">
+
+                        <span>
+                            SEO Puanı
+                        </span>
+
+                        @if (Model.SeoScore > 0)
+                        {
+                            <strong>
+                                @Model.SeoScore
+                                <small>/100</small>
+                            </strong>
+
+                            <div class="progress details-score-progress">
+
+                                <div class="progress-bar"
+                                     role="progressbar"
+                                     style="width: @Model.SeoScore%"
+                                     aria-valuenow="@Model.SeoScore"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                </div>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="details-score-not-analyzed">
+                                Analiz edilmedi
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Ana işlem çubuğu -->
+    <section class="detail-action-bar mb-4" id="quick-actions">
+
+        <div class="detail-action-info">
+
+            <i class="bi bi-lightning-charge-fill"></i>
+
+            <div>
+                <strong>Hızlı İşlemler</strong>
+                <span>İçeriği getirip analizleri yenileyebilirsiniz.</span>
+            </div>
+
+        </div>
+
+        <div class="detail-actions">
+
+            <form asp-controller="News"
+                  asp-action="FetchContent"
+                  method="post">
+
+                <input type="hidden"
+                       name="id"
+                       value="@Model.Id" />
+
+                <input type="hidden" name="returnUrl" value="@(currentUrl + "#quick-actions")" />
+
+                <button type="submit"
+                        class="btn btn-outline-primary">
+
+                    <i class="bi bi-cloud-download me-2"></i>
+                    İçeriği Getir
+
+                </button>
+
+            </form>
+
+            <form asp-controller="News"
+                  asp-action="Analyze"
+                  method="post">
+
+                <input type="hidden"
+                       name="id"
+                       value="@Model.Id" />
+
+                <input type="hidden" name="returnUrl" value="@(currentUrl + "#quick-actions")" />
+
+                @if (Model.SeoScore > 0)
+                {
+                    <button type="submit"
+                            class="btn btn-outline-success">
+
+                        <i class="bi bi-arrow-repeat me-2"></i>
+                        SEO Analizini Yenile
+
+                    </button>
+                }
+                else
+                {
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        <i class="bi bi-bar-chart-line me-2"></i>
+                        SEO Analiz Et
+
+                    </button>
+                }
+
+            </form>
+
+            <form asp-controller="News"
+                  asp-action="AiAnalyze"
+                  method="post">
+
+                <input type="hidden"
+                       name="id"
+                       value="@Model.Id" />
+
+                <input type="hidden" name="returnUrl" value="@(currentUrl + "#quick-actions")" />
+
+                @if (Model.AiAnalyzedDate.HasValue)
+                {
+                    <button type="submit"
+                            class="btn btn-outline-dark">
+
+                        <i class="bi bi-arrow-repeat me-2"></i>
+                        AI Analizini Yenile
+
+                    </button>
+                }
+                else
+                {
+                    <button type="submit"
+                            class="btn btn-dark">
+
+                        <i class="bi bi-robot me-2"></i>
+                        AI Analiz Yap
+
+                    </button>
+                }
+
+            </form>
+
+            <a href="@Model.Url"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-primary">
+
+                <i class="bi bi-box-arrow-up-right me-2"></i>
+                Orijinal Haberi Aç
+
+            </a>
+
+            <a asp-controller="News"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-2"></i>
+                Haberler
+
+            </a>
+
+        </div>
+
+    </section>
+
+    @if (Model.SeoScore.HasValue)
+    {
+        <section class="seo-score-breakdown mb-4" aria-labelledby="score-breakdown-title">
+            <div class="score-breakdown-heading">
+                <div>
+                    <span class="details-page-label">Puan Dağılımı</span>
+                    <h2 id="score-breakdown-title">Analiz kategorileri</h2>
+                </div>
+                <span class="score-total-chip">Toplam @Model.SeoScore / 100</span>
+            </div>
+
+            <div class="score-category-grid">
+                <article class="score-category-card score-category-content">
+                    <span class="score-category-icon"><i class="bi bi-file-text"></i></span>
+                    <div><small>Title, Description, Spot ve Content</small><strong>@(Model.ContentSeoScore ?? 0)<span>/50</span></strong></div>
+                    <div class="progress"><div class="progress-bar" style="width: @(Math.Min((Model.ContentSeoScore ?? 0) / 50d, 1d) * 100)%"></div></div>
+                </article>
+                <article class="score-category-card score-category-meta">
+                    <span class="score-category-icon"><i class="bi bi-tags"></i></span>
+                    <div><small>Title, Description ve Head</small><strong>@(Model.MetaSeoScore ?? 0)<span>/20</span></strong></div>
+                    <div class="progress"><div class="progress-bar" style="width: @(Math.Min((Model.MetaSeoScore ?? 0) / 20d, 1d) * 100)%"></div></div>
+                </article>
+                <article class="score-category-card score-category-structured">
+                    <span class="score-category-icon"><i class="bi bi-diagram-3"></i></span>
+                    <div><small>Structured Data</small><strong>@(Model.StructuredDataSeoScore ?? 0)<span>/15</span></strong></div>
+                    <div class="progress"><div class="progress-bar" style="width: @(((Model.StructuredDataSeoScore ?? 0) / 15d) * 100)%"></div></div>
+                </article>
+                <article class="score-category-card score-category-technical">
+                    <span class="score-category-icon"><i class="bi bi-code-slash"></i></span>
+                    <div><small>Teknik SEO / HTML-CSS-JS</small><strong>@(Model.TechnicalSeoScore ?? 0)<span>/15</span></strong></div>
+                    <div class="progress"><div class="progress-bar" style="width: @(((Model.TechnicalSeoScore ?? 0) / 15d) * 100)%"></div></div>
+                </article>
+            </div>
+            @if (Model.PageSpeedPerformanceScore.HasValue)
+            {
+                <div class="pagespeed-summary" aria-label="Google Lighthouse mobil sonuçları">
+                    <div><small>Performance</small><strong>@Model.PageSpeedPerformanceScore</strong></div>
+                    <div><small>Accessibility</small><strong>@Model.PageSpeedAccessibilityScore</strong></div>
+                    <div><small>Best Practices</small><strong>@Model.PageSpeedBestPracticesScore</strong></div>
+                    <div><small>Lighthouse SEO</small><strong>@Model.PageSpeedSeoScore</strong></div>
+                    <div><small>LCP</small><strong>@Model.LargestContentfulPaintMs?.ToString("0") ms</strong></div>
+                    <div><small>CLS</small><strong>@Model.CumulativeLayoutShift?.ToString("0.###")</strong></div>
+                    <div><small>TBT</small><strong>@Model.TotalBlockingTimeMs?.ToString("0") ms</strong></div>
+                </div>
+            }
+        </section>
+    }
+
+    <!-- Sekmeler -->
+    <ul class="nav nav-pills detail-tabs mb-4"
+        id="detailTabs"
+        role="tablist">
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link active"
+                    id="seo-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#seo-panel"
+                    type="button"
+                    role="tab">
+
+                <i class="bi bi-clipboard-data me-2"></i>
+                SEO Analizi
+
+            </button>
+
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="ai-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#ai-panel"
+                    type="button"
+                    role="tab">
+
+                <i class="bi bi-robot me-2"></i>
+                Yapay Zekâ Analizi
+
+                @if (Model.AiAnalyzedDate.HasValue)
+                {
+                    <span class="detail-tab-dot detail-tab-success"></span>
+                }
+
+            </button>
+
+        </li>
+
+        <li class="nav-item"
+            role="presentation">
+
+            <button class="nav-link"
+                    id="content-tab"
+                    data-bs-toggle="pill"
+                    data-bs-target="#content-panel"
+                    type="button"
+                    role="tab">
+
+                <i class="bi bi-file-text me-2"></i>
+                Haber İçeriği
+
+                @if (!string.IsNullOrWhiteSpace(Model.Content))
+                {
+                    <span class="detail-tab-dot detail-tab-success"></span>
+                }
+
+            </button>
+
+        </li>
+
+    </ul>
+
+    <div class="tab-content"
+         id="detailTabsContent">
+
+        <!-- SEO sekmesi -->
+        <div class="tab-pane fade show active"
+             id="seo-panel"
+             role="tabpanel">
+
+            @if (sectionGroups.Count == 0)
+            {
+                <div class="detail-empty-card">
+
+                    <div class="detail-empty-icon">
+                        <i class="bi bi-clipboard-x"></i>
+                    </div>
+
+                    <h3>
+                        SEO analizi bulunmuyor
+                    </h3>
+
+                    <p>
+                        Bu haber için henüz kural tabanlı SEO analizi yapılmamıştır.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <div class="analysis-status-legend mb-4">
+
+                    <div class="analysis-status-legend-item success">
+                        <span class="analysis-status-legend-icon">
+                            <i class="bi bi-check-lg"></i>
+                        </span>
+                        <div>
+                            <strong>Başarılı</strong>
+                            <small>SEO kriteri doğru uygulanmış.</small>
+                        </div>
+                    </div>
+
+                    <div class="analysis-status-legend-item info">
+                        <span class="analysis-status-legend-icon">
+                            <i class="bi bi-info-lg"></i>
+                        </span>
+                        <div>
+                            <strong>Bilgi</strong>
+                            <small>Tarafsız analiz veya mevcut durum bilgisi.</small>
+                        </div>
+                    </div>
+
+                    <div class="analysis-status-legend-item warning">
+                        <span class="analysis-status-legend-icon">
+                            <i class="bi bi-exclamation-lg"></i>
+                        </span>
+                        <div>
+                            <strong>Uyarı</strong>
+                            <small>İyileştirilmesi önerilen bir durum.</small>
+                        </div>
+                    </div>
+
+                    <div class="analysis-status-legend-item danger">
+                        <span class="analysis-status-legend-icon">
+                            <i class="bi bi-x-lg"></i>
+                        </span>
+                        <div>
+                            <strong>Hata</strong>
+                            <small>Eksik veya SEO açısından sorunlu durum.</small>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="seo-analysis-grid">
+
+                    @foreach (var analysisSection in sectionGroups)
+                    {
+                        var sectionIcon =
+                        analysisSection.Key.Contains(
+                        "TITLE",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? "bi-type-h1"
+                        : analysisSection.Key.Contains(
+                        "DESCRIPTION",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? "bi-card-text"
+                        : analysisSection.Key.Contains(
+                        "CONTENT",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? "bi-file-earmark-text"
+                        : analysisSection.Key.Contains(
+                        "GÖRSEL",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? "bi-image"
+                        : analysisSection.Key.Contains(
+                        "URL",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? "bi-link-45deg"
+                        : analysisSection.Key.Contains(
+                        "TEKNİK",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? "bi-code-slash"
+                        : analysisSection.Key.Contains(
+                        "PAGESPEED",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? "bi-speedometer2"
+                        : analysisSection.Key.Contains(
+                        "UYUM",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? "bi-diagram-3"
+                        : "bi-check2-square";
+
+                        <article class="seo-analysis-card">
+
+                            <div class="seo-analysis-header">
+
+                                <span class="seo-analysis-icon">
+                                    <i class="bi @sectionIcon"></i>
+                                </span>
+
+                                <div>
+
+                                    <span class="seo-analysis-label">
+                                        Analiz Bölümü
+                                    </span>
+
+                                    <h2>
+                                        @analysisSection.Key
+                                    </h2>
+
+                                </div>
+
+                            </div>
+
+                            <div class="seo-check-list">
+
+                                @foreach (var item in analysisSection.Value)
+                                {
+                                    var analysisItem =
+                                    SeoAnalysisItem.FromStorageString(item);
+
+                                    var itemClass =
+                                    analysisItem.Status switch
+                                    {
+                                        SeoAnalysisStatus.Success => "positive",
+                                        SeoAnalysisStatus.Information => "info",
+                                        SeoAnalysisStatus.Warning => "warning",
+                                        SeoAnalysisStatus.Error => "danger",
+                                        _ => "info"
+                                    };
+
+                                    var itemIcon =
+                                    analysisItem.Status switch
+                                    {
+                                        SeoAnalysisStatus.Success => "bi-check-lg",
+                                        SeoAnalysisStatus.Information => "bi-info-lg",
+                                        SeoAnalysisStatus.Warning => "bi-exclamation-lg",
+                                        SeoAnalysisStatus.Error => "bi-x-lg",
+                                        _ => "bi-info-lg"
+                                    };
+
+                                    var statusText =
+                                    analysisItem.Status switch
+                                    {
+                                        SeoAnalysisStatus.Success => "Başarılı",
+                                        SeoAnalysisStatus.Information => "Bilgi",
+                                        SeoAnalysisStatus.Warning => "Uyarı",
+                                        SeoAnalysisStatus.Error => "Hata",
+                                        _ => "Bilgi"
+                                    };
+
+                                    <div class="analysis-item @itemClass">
+
+                                        <span class="analysis-item-icon"
+                                              title="@statusText"
+                                              aria-label="@statusText">
+
+                                            <i class="bi @itemIcon"></i>
+
+                                        </span>
+
+                                        <span>
+                                            @analysisItem.Message
+                                        </span>
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </article>
+                    }
+
+                </div>
+            }
+
+        </div>
+
+        <!-- AI sekmesi -->
+        <div class="tab-pane fade"
+             id="ai-panel"
+             role="tabpanel">
+
+            @if (!Model.AiAnalyzedDate.HasValue)
+            {
+                <div class="detail-empty-card">
+
+                    <div class="detail-empty-icon detail-ai-icon">
+                        <i class="bi bi-robot"></i>
+                    </div>
+
+                    <h3>
+                        AI analizi yapılmadı
+                    </h3>
+
+                    <p>
+                        Haberin Title, Description, anahtar kelime ve
+                        editör önerilerini oluşturmak için AI analizini başlatın.
+                    </p>
+
+                    <form asp-controller="News"
+                          asp-action="AiAnalyze"
+                          method="post">
+
+                        <input type="hidden"
+                               name="id"
+                               value="@Model.Id" />
+
+                        <input type="hidden" name="returnUrl" value="@(currentUrl + "#quick-actions")" />
+
+                        <button type="submit"
+                                class="btn btn-dark">
+
+                            <i class="bi bi-robot me-2"></i>
+                            AI Analiz Yap
+
+                        </button>
+
+                    </form>
+
+                </div>
+            }
+            else
+            {
+                <div class="ai-analysis-layout">
+
+                    <div class="ai-summary-bar">
+
+                        <div>
+
+                            <span class="ai-summary-label">
+                                Son AI Analizi
+                            </span>
+
+                            <strong>
+                                @Model.AiAnalyzedDate.Value.ToString("dd.MM.yyyy HH:mm")
+                            </strong>
+
+                        </div>
+
+                        <span class="ai-completed-badge">
+
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            Analiz tamamlandı
+
+                        </span>
+
+                    </div>
+
+                    <div class="row g-4">
+
+                        <div class="col-12">
+                            <section class="ai-title-comparison" aria-labelledby="ai-title-comparison-title">
+                                <div class="ai-comparison-heading">
+                                    <span class="ai-result-icon"><i class="bi bi-type-h1"></i></span>
+                                    <div>
+                                        <span class="ai-result-label">Title Karşılaştırması</span>
+                                        <h3 id="ai-title-comparison-title">Mevcut Title ve AI önerisi</h3>
+                                    </div>
+                                </div>
+
+                                <div class="ai-title-comparison-grid">
+                                    <article class="ai-title-version ai-title-original">
+                                        <span class="ai-title-version-label">
+                                            <i class="bi bi-clock-history"></i>
+                                            Eski / Mevcut Title
+                                        </span>
+                                        <p>@Model.Title</p>
+                                        <small>@Model.Title.Length karakter</small>
+                                    </article>
+
+                                    <span class="ai-title-arrow" aria-hidden="true">
+                                        <i class="bi bi-arrow-right"></i>
+                                    </span>
+
+                                    <article class="ai-title-version ai-title-suggested">
+                                        <span class="ai-title-version-label">
+                                            <i class="bi bi-stars"></i>
+                                            AI'ın Önerdiği Title
+                                        </span>
+                                        @if (!string.IsNullOrWhiteSpace(Model.AiSuggestedTitle))
+                                        {
+                                            <p>@Model.AiSuggestedTitle</p>
+                                            <small>@Model.AiSuggestedTitle.Length karakter</small>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-muted">Title önerisi bulunamadı.</p>
+                                        }
+                                    </article>
+                                </div>
+                            </section>
+                        </div>
+
+                        <div class="col-12">
+                            <section class="ai-title-comparison ai-description-comparison" aria-labelledby="ai-description-comparison-title">
+                                <div class="ai-comparison-heading">
+                                    <span class="ai-result-icon"><i class="bi bi-card-text"></i></span>
+                                    <div>
+                                        <span class="ai-result-label">Description Karşılaştırması</span>
+                                        <h3 id="ai-description-comparison-title">Mevcut Description/Spot ve AI önerisi</h3>
+                                    </div>
+                                </div>
+
+                                <div class="ai-title-comparison-grid">
+                                    <article class="ai-title-version ai-title-original">
+                                        <span class="ai-title-version-label">
+                                            <i class="bi bi-clock-history"></i>
+                                            Eski / Mevcut Description
+                                        </span>
+                                        @if (!string.IsNullOrWhiteSpace(currentDescriptionText))
+                                        {
+                                            <div class="ai-comparison-text">@currentDescriptionText</div>
+                                            <small>@currentDescriptionText.Length karakter</small>
+                                        }
+                                        else
+                                        {
+                                            <div class="ai-comparison-text text-muted">Mevcut Description/Spot bulunamadı.</div>
+                                        }
+                                    </article>
+
+                                    <span class="ai-title-arrow" aria-hidden="true">
+                                        <i class="bi bi-arrow-right"></i>
+                                    </span>
+
+                                    <article class="ai-title-version ai-title-suggested">
+                                        <span class="ai-title-version-label">
+                                            <i class="bi bi-stars"></i>
+                                            AI'ın Önerdiği Description
+                                        </span>
+                                        @if (!string.IsNullOrWhiteSpace(Model.AiMetaDescription))
+                                        {
+                                            <div class="ai-comparison-text">@Model.AiMetaDescription</div>
+                                            <small>@Model.AiMetaDescription.Length karakter</small>
+                                        }
+                                        else
+                                        {
+                                            <div class="ai-comparison-text text-muted">Description önerisi bulunamadı.</div>
+                                        }
+                                    </article>
+                                </div>
+                            </section>
+                        </div>
+
+                        <div class="col-12">
+
+                            <article class="ai-result-card">
+
+                                <span class="ai-result-icon">
+                                    <i class="bi bi-tags"></i>
+                                </span>
+
+                                <span class="ai-result-label">
+                                    Anahtar Kelimeler
+                                </span>
+
+                                <div class="ai-keyword-list">
+
+                                    @if (!string.IsNullOrWhiteSpace(Model.AiKeywords))
+                                    {
+                                        var keywords =
+                                        Model.AiKeywords.Split(
+                                        ',',
+                                        StringSplitOptions.RemoveEmptyEntries);
+
+                                        @foreach (var keyword in keywords)
+                                        {
+                                            <span>
+                                                @keyword.Trim()
+                                            </span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Anahtar kelime önerisi bulunamadı.
+                                        </span>
+                                    }
+
+                                </div>
+
+                            </article>
+
+                        </div>
+
+                        <div class="col-lg-6">
+
+                            <article class="ai-result-card h-100">
+
+                                <span class="ai-result-icon">
+                                    <i class="bi bi-chat-square-text"></i>
+                                </span>
+
+                                <span class="ai-result-label">
+                                    Genel Değerlendirme
+                                </span>
+
+                                <div class="ai-result-content">
+                                    @Model.AiEvaluation
+                                </div>
+
+                            </article>
+
+                        </div>
+
+                        <div class="col-lg-6">
+
+                            <article class="ai-result-card h-100">
+
+                                <span class="ai-result-icon ai-warning-icon">
+                                    <i class="bi bi-lightbulb"></i>
+                                </span>
+
+                                <span class="ai-result-label">
+                                    Editöre Öneriler
+                                </span>
+
+                                <div class="ai-result-content">
+                                    @Model.AiRecommendations
+                                </div>
+
+                            </article>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+        <!-- İçerik sekmesi -->
+        <div class="tab-pane fade"
+             id="content-panel"
+             role="tabpanel">
+
+            <div class="row g-4">
+
+                <div class="col-lg-5">
+
+                    <article class="content-detail-card">
+
+                        <div class="content-detail-header">
+
+                            <span>
+                                <i class="bi bi-card-text me-2"></i>
+                                Description / Spot
+                            </span>
+
+                        </div>
+
+                        <div class="content-detail-body">
+
+                            @if (!string.IsNullOrWhiteSpace(Model.Description))
+                            {
+                                <div class="news-description">
+                                    @currentDescriptionText
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="detail-inline-empty">
+                                    Description / spot bulunamadı.
+                                </div>
+                            }
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="col-lg-7">
+
+                    <article class="content-detail-card">
+
+                        <div class="content-detail-header">
+
+                            <span>
+                                <i class="bi bi-file-earmark-text me-2"></i>
+                                Content
+                            </span>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.Content))
+                            {
+                                <span class="content-ready-badge">
+                                    İçerik alındı
+                                </span>
+                            }
+
+                        </div>
+
+                        <div class="content-detail-body">
+
+                            @if (!string.IsNullOrWhiteSpace(Model.Content))
+                            {
+                                <div class="content-text">
+                                    @Model.Content
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="detail-inline-empty">
+
+                                    <i class="bi bi-cloud-download me-2"></i>
+                                    Gerçek haber içeriği henüz alınmadı.
+
+                                </div>
+
+                                <form asp-controller="News"
+                                      asp-action="FetchContent"
+                                      method="post"
+                                      class="mt-3">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@Model.Id" />
+
+                                    <input type="hidden" name="returnUrl" value="@(currentUrl + "#content-panel")" />
+
+                                    <button type="submit"
+                                            class="btn btn-outline-primary">
+
+                                        <i class="bi bi-cloud-download me-2"></i>
+                                        İçeriği Getir
+
+                                    </button>
+
+                                </form>
+                            }
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_PreserveScrollAfterPost" />
+}
